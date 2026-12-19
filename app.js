@@ -2,7 +2,9 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const fields=['width','height','drawSpeed','travelSpeed','penUp','penDown','zSpeed','startCode','homeCode','endCode','moveCode'];
-  const defaults={zSpeed:'3',startCode:'',homeCode:'G28',endCode:'',moveCode:'G1',penUp:'5',penDown:'1'};
+  const shutdownDefault='G91\nG1 Z5 F180\nG90\nG28 X0 Y0\nM84';
+  const defaults={zSpeed:'3',startCode:'',homeCode:'G28',endCode:shutdownDefault,moveCode:'G1',penUp:'5',penDown:'1'};
+  const legacyDefaults={...defaults,endCode:''};
   let profile=Object.assign({},defaults), reviewed=false, geometry=null, result=null;
   let zoom=1, pan={x:0,y:0}, grid=true, view='preview', drag=null, toastTimer, updateTimer;
   let dialogSnapshot=null, dialogSaved=false, fileReadId=0;
@@ -21,6 +23,12 @@
     if (saved && typeof saved==='object') {
       for (const key of Object.keys(defaults)) if (typeof saved[key]==='string') profile[key]=saved[key];
       reviewed=saved.reviewed===true;
+      // Earlier versions saved the untouched defaults on first launch. Migrate
+      // only that exact unreviewed profile, leaving customised profiles intact.
+      if (!saved.profileVersion && !reviewed &&
+          Object.keys(legacyDefaults).every(key=>saved[key]===legacyDefaults[key])) {
+        profile.endCode=shutdownDefault;
+      }
     }
   } catch (_) {}
   for (const key of Object.keys(defaults)) $(key).value=profile[key];
@@ -30,11 +38,11 @@
   }
   function saveProfile() {
     try {
-      const data={reviewed};
+      const data={reviewed,profileVersion:2};
       for (const key of Object.keys(defaults)) data[key]=$(key).value;
       localStorage.setItem('k10plotter-profile-v1',JSON.stringify(data));
     } catch (_) {}
-    $('profileStatus').textContent=reviewed?'Commands reviewed':'Command review required';
+    $('profileStatus').textContent=reviewed?'Commands reviewed':'Profile saved locally';
     document.querySelector('.profile-dot').classList.toggle('ready',reviewed);
   }
   function settings() {
@@ -214,7 +222,6 @@
   };
   $('downloadBtn').onclick=()=>{
     if (!result) return;
-    if (!reviewed) { $('profileBtn').click(); notify('Review the printer profile before downloading.'); return; }
     const blob=new Blob([result.code],{type:'text/plain;charset=utf-8'});
     const url=URL.createObjectURL(blob), a=document.createElement('a');
     a.href=url; a.download=($('fileName').textContent.replace(/\.svg$/i,'').replace(/[^a-zA-Z0-9]/g,'').slice(0,30)||'Drawing')+'.gcode';

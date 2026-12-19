@@ -53,8 +53,8 @@ To build a distributable folder, run `powershell -NoProfile -ExecutionPolicy Byp
 1. Import an SVG or drop it on the preview. The included Rosette.svg is a starting example.
 2. Set the drawing size and speeds. Width and height are linked to preserve proportions. The drawing is centered on the 100 × 100 mm bed, with the machine origin at the lower left.
 3. Set the pen-up and pen-down Z positions for your holder. The initial values are examples and require calibration.
-4. Open **Configure commands**. Enter the startup, homing and shutdown commands from your known-good printer configuration. Choose the motion command and Z speed supported by your firmware. Review the profile and pen heights before saving.
-5. Inspect the preview and G-code. Download the file after reviewing the profile.
+4. Open **Printer Settings** when you want to edit the startup, homing or shutdown commands, motion command or Z speed. The saved profile is used automatically.
+5. Inspect the preview and G-code before downloading.
 
 The preview supports mouse-wheel zoom, dragging to pan, grid toggling and fitting the bed. The estimate includes drawing, XY travel and pen lifts, but excludes startup, homing, acceleration and firmware delays.
 
@@ -70,11 +70,11 @@ Images are processed locally. Files are limited to 40 MB and 100 megapixels. Tra
 
 ## Printer safety and compatibility
 
-The default profile is a template with G28 homing, G1 motion, and empty startup and shutdown blocks. It is **unverified for your particular printer**. No heating, extrusion, disabling of protections or firmware overrides are added automatically. Startup commands are emitted first, followed by the configured homing command and then G21 and G90. If your known-good startup already homes, adjust it to avoid duplicate homing. Shutdown commands run after the pen is lifted. Custom blocks are emitted verbatim and can change machine behavior.
+The default profile uses G28 homing, G1 motion and an empty startup block. Its shutdown block is `G91`, `G1 Z5 F180`, `G90`, `G28 X0 Y0` and `M84`, each on its own line. It is **unverified for your particular printer**. Startup commands are emitted first, followed by the configured homing command and then G21 and G90. If your known-good startup already homes, adjust it to avoid duplicate homing. Shutdown commands run after the pen is lifted. Custom blocks are emitted verbatim and can change machine behavior.
 
 Confirm that homing is safe with the pen attached, that the printer accepts the selected commands and feed rates, and that the calibrated Z heights are within the machine's travel. Check the printer's original startup and safety requirements before running any file. Start with a supervised pen-up test using a known safe setup. This application has no direct printer connection and cannot verify firmware behavior or physical clearance.
 
-The printer profile is stored locally in the browser's application profile when storage is available. Changing pen heights requires another review. The generated filename contains only letters and numbers before the extension for compatibility with the K10's card workflow.
+The printer profile is stored in localStorage when available. Existing customised profiles are retained. Changing pen heights clears the review indicator. The generated filename contains only letters and numbers before the extension for compatibility with the K10's card workflow.
 
 ## SVG support
 
