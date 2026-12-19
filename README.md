@@ -2,6 +2,20 @@
 
 A local Windows desktop workspace for converting images and SVG outlines into pen movements for a modified EasyThreed K10. The interface uses HTML, CSS and JavaScript inside a native Windows WebView2 window. No account, API or internet connection is required to use it.
 
+## Browser privacy
+
+Image decoding, SVG parsing, tracing and G-code generation run in the browser. Files are read through the File API and in-memory Blob URLs. Exports are generated locally and downloaded to the device. There is no upload endpoint, analytics integration, AI service or cloud file storage.
+
+Closing the image workspace releases its image and worker resources. Use **Clear drawing** to release the current drawing and generated code. Printer command preferences are stored in local browser storage when available. Uploaded files and generated drawings are never stored there.
+
+The page blocks network connections and form submissions with a Content Security Policy. The native host also blocks external web resources. Static hosting still receives ordinary requests for the application assets.
+
+## Static website
+
+Run `node scripts/build-site.js` to produce the allowlisted `site-dist` folder. Deploy that folder to any static host. The included `vercel.json` builds it and applies security headers on Vercel. No server functions are required.
+
+To exercise the built site and its headers locally, run `$env:K10_TEST_SITE='1'; node tests/browser-smoke.js` in PowerShell. The test checks for unexpected external requests during import, conversion and export.
+
 ## Windows installation
 
 Run **release/K10Plotter-Setup-x64.exe** on 64-bit Windows 10 or 11. Setup installs for the current Windows account, creates a Start menu shortcut and offers a desktop shortcut. The installer includes the Microsoft WebView2 offline runtime installer and installs it if the runtime is missing. Internet access is unnecessary for installation or use.

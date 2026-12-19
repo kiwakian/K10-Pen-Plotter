@@ -5,7 +5,7 @@
   const defaults={zSpeed:'3',startCode:'',homeCode:'G28',endCode:'',moveCode:'G1',penUp:'5',penDown:'1'};
   let profile=Object.assign({},defaults), reviewed=false, geometry=null, result=null;
   let zoom=1, pan={x:0,y:0}, grid=true, view='preview', drag=null, toastTimer, updateTimer;
-  let dialogSnapshot=null, dialogSaved=false;
+  let dialogSnapshot=null, dialogSaved=false, fileReadId=0;
   const canvas=$('canvas'), ctx=canvas.getContext('2d');
   try {
     const saved=JSON.parse(localStorage.getItem('k10plotter-profile-v1')||'null');
@@ -72,6 +72,7 @@
     const next=PlotterSVG.importSVG(source);
     geometry=next;
     $('fileName').textContent=name;
+    $('clearDrawing').disabled=false;
     const b=next.bounds, scale=78/Math.max(b.width,b.height);
     $('width').value=Number(Math.max(.1,b.width*scale).toFixed(3));
     $('height').value=Number(Math.max(.1,b.height*scale).toFixed(3));
@@ -144,11 +145,29 @@
     if (next==='preview') requestAnimationFrame(draw);
   }
   $('importBtn').onclick=()=>$('fileInput').click();
+  $('clearDrawing').onclick=()=>{
+    ++fileReadId;
+    clearTimeout(updateTimer);
+    geometry=null; result=null;
+    $('fileName').textContent='No drawing';
+    $('clearDrawing').disabled=true;
+    $('codeText').textContent='';
+    for (const id of ['sizeMetric','timeMetric','strokeMetric']) $(id).textContent='—';
+    $('downloadBtn').disabled=true; $('copyBtn').disabled=true; $('error').hidden=true;
+    $('width').value='78'; $('height').value='78';
+    switchView('preview'); resetView();
+  };
   async function readFile(file) {
     if (!file) return;
+    const id=++fileReadId;
     if (file.size>2000000) { notify('SVG exceeds the 2 MB limit.'); return; }
-    try { load(await file.text(),file.name); notify('SVG imported'); }
-    catch (e) { $('error').textContent='Import failed: '+e.message; $('error').hidden=false; }
+    try {
+      const source=await file.text();
+      if (id!==fileReadId) return;
+      load(source,file.name); notify('SVG imported');
+    } catch (e) {
+      if (id===fileReadId) { $('error').textContent='Import failed: '+e.message; $('error').hidden=false; }
+    }
   }
   $('fileInput').onchange=e=>{ readFile(e.target.files[0]); e.target.value=''; };
   const zone=$('dropZone');
@@ -222,6 +241,7 @@
   canvas.addEventListener('lostpointercapture',stopDrag);
   new ResizeObserver(draw).observe(canvas);
   ImageStudio.init({sendToPlotter:(svg,name)=>{
+    ++fileReadId;
     load(svg,name);
     switchView('preview');
     notify('Vector drawing loaded');

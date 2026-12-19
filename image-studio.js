@@ -15,6 +15,7 @@
     };
     let image=null, imageName='', pixels=null, result=null, vectorPath=null;
     let worker=null, workerURL=null, timer=null, loadId=0, zoom=1, pan={x:0,y:0}, drag=null;
+    const pendingURLs=new Set();
     function isImage(file) {
       return !!file && (/\.(png|jpe?g|webp)$/i.test(file.name)||/^image\/(png|jpeg|webp)$/i.test(file.type));
     }
@@ -27,6 +28,21 @@
       clearTimeout(timer); timer=null;
       if (worker) {worker.terminate();worker=null;}
       if (workerURL) {URL.revokeObjectURL(workerURL);workerURL=null;}
+    }
+    function releaseImage() {
+      ++loadId;
+      stopWorker();
+      for (const url of pendingURLs) URL.revokeObjectURL(url);
+      pendingURLs.clear();
+      if (image) image.removeAttribute('src');
+      image=null; imageName=''; pixels=null; result=null; vectorPath=null; drag=null;
+      zoom=1; pan={x:0,y:0};
+      $('imageInput').value='';
+      $('imageName').textContent='No image selected';
+      $('svgDimensions').textContent='';
+      updateControls();
+      // Clear the canvas backing stores, which may still contain the original image.
+      for (const c of canvases) {c.width=0;c.height=0;}
     }
     function status(message) { $('traceStatus').textContent=message; }
     function updateControls() {
@@ -75,9 +91,10 @@
       open();
       if (!isImage(file)) {status('Choose a PNG, JPEG or WEBP image.');return;}
       if (file.size>40*1024*1024) {status('Image exceeds the 40 MB limit.');return;}
+      releaseImage();
       const id=++loadId, url=URL.createObjectURL(file);
-      stopWorker(); result=null; vectorPath=null; pixels=null; image=null;
-      updateControls(); draw(); status('Decoding image…'); $('svgDimensions').textContent='';
+      pendingURLs.add(url);
+      draw(); status('Decoding image…'); $('imageName').textContent=file.name;
       try {
         const img=new Image();
         img.src=url; await img.decode();
@@ -95,7 +112,7 @@
         zoom=1; pan={x:0,y:0}; draw(); schedule();
       } catch (e) {
         if (id===loadId) { $('imageName').textContent='No image selected'; status(e.message||'Unable to decode image.'); }
-      } finally {URL.revokeObjectURL(url);}
+      } finally {URL.revokeObjectURL(url); pendingURLs.delete(url);}
     }
     function draw() {
       if (!dialog.open) return;
@@ -158,7 +175,10 @@
     $('chooseImage').onclick=()=>$('imageInput').click();
     $('imageInput').onchange=e=>{openFile(e.target.files[0]);e.target.value='';};
     $('closeImage').onclick=()=>dialog.close();
-    dialog.addEventListener('close',()=>{stopWorker();drag=null;});
+    dialog.addEventListener('close',()=>{
+      releaseImage();
+      status('Drop an image here or choose a file.');
+    });
     for (const key of [...sliders,'traceMode','invert','removeBackground']) $(key).addEventListener('input',()=>{
       updateControls();schedule();
     });

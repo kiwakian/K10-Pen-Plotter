@@ -5,3 +5,4 @@ tests/preview-check.png
 tests/studio-check.png
 packaging/cache/
 release/
+site-dist/

@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src blob:; connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'">
   <title>K10 Plotter</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="core.js"></script>
@@ -80,7 +81,10 @@
     <main class="workspace">
       <div class="workspace-heading">
         <div><div class="eyebrow">WORKSPACE</div><h2>Drawing workspace</h2></div>
-        <div class="file-chip"><svg class="icon"><use href="#i-file"/></svg><span id="fileName">Rosette.svg</span></div>
+        <div class="file-tools">
+          <div class="file-chip"><svg class="icon"><use href="#i-file"/></svg><span id="fileName">Rosette.svg</span></div>
+          <button id="clearDrawing" class="icon-button" title="Clear drawing" aria-label="Clear drawing"><svg class="icon"><use href="#i-close"/></svg></button>
+        </div>
       </div>
       <section class="preview-card" id="dropZone">
         <div class="panel-bar">
@@ -102,6 +106,7 @@
         <div class="panel-footer"><span><i class="legend-line"></i>Drawing path</span><span class="footer-right" id="viewHint">Scroll to zoom · Drag to pan</span></div>
       </section>
       <div id="error" class="error" role="alert" hidden></div>
+      <p class="privacy-note">Your files are processed locally on your device. They are not uploaded to our servers.</p>
       <div class="metrics">
         <div class="metric"><div class="metric-icon"><svg class="icon"><use href="#i-ruler"/></svg></div><div><span>Drawing size</span><strong id="sizeMetric">—</strong></div></div>
         <div class="metric"><div class="metric-icon"><svg class="icon"><use href="#i-clock"/></svg></div><div><span>Estimated time</span><strong id="timeMetric">—</strong></div></div>
@@ -170,6 +175,7 @@
           </div>
         </div>
         <p class="hint">Scroll to zoom · Drag either preview to pan</p>
+        <p class="privacy-note">Your files are processed locally on your device. They are not uploaded to our servers.</p>
         <div class="studio-actions">
           <button id="exportSVG" class="button secondary" disabled><svg class="icon"><use href="#i-download"/></svg>Export SVG</button>
           <button id="sendSVG" class="button primary" disabled>Use in plotter</button>
