@@ -7,6 +7,15 @@
   let zoom=1, pan={x:0,y:0}, grid=true, view='preview', drag=null, toastTimer, updateTimer;
   let dialogSnapshot=null, dialogSaved=false, fileReadId=0;
   const canvas=$('canvas'), ctx=canvas.getContext('2d');
+  const brandLogo=$('brandLogo');
+  function updateBrandLogo() {
+    const loaded=brandLogo.complete && brandLogo.naturalWidth>0;
+    brandLogo.hidden=!loaded;
+    brandLogo.parentElement.classList.toggle('has-logo',loaded);
+  }
+  brandLogo.addEventListener('load',updateBrandLogo);
+  brandLogo.addEventListener('error',updateBrandLogo);
+  updateBrandLogo();
   try {
     const saved=JSON.parse(localStorage.getItem('k10plotter-profile-v1')||'null');
     if (saved && typeof saved==='object') {
