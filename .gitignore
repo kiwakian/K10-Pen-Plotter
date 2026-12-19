@@ -1,0 +1,7 @@
+dist/
+*.exe
+node_modules/
+tests/preview-check.png
+tests/studio-check.png
+packaging/cache/
+release/
